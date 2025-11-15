@@ -2,6 +2,14 @@
 
 Backend service that extracts live aircraft data from tx.ozrunways.com, processes it, and broadcasts real-time updates via WebSocket to frontend clients. Uses lightweight in-memory storage for optimal performance.
 
+## 🚀 Live Deployment
+
+- **Production URL:** http://103.193.179.213:3003
+- **API Health Check:** http://103.193.179.213:3003/api/health
+- **API Aircraft Data:** http://103.193.179.213:3003/api/aircraft
+- **WebSocket:** ws://103.193.179.213:3003
+- **GitHub Repository:** https://github.com/hiiamanop/ahmad-naufal-aircraft-tracker-BE.git
+
 ## Features
 
 - REST API endpoints for current aircraft data
@@ -44,6 +52,8 @@ cp .env.example .env
 
 Edit `.env`:
 
+**Development:**
+
 ```env
 NODE_ENV=development
 PORT=3001
@@ -59,13 +69,30 @@ CORS_ORIGIN=http://localhost:3000
 LOG_LEVEL=info
 ```
 
+**Production:**
+
+```env
+NODE_ENV=production
+PORT=3003
+
+# OzRunways data source
+OZRUNWAYS_URL=https://tx.ozrunways.com/tx/geo
+OZRUNWAYS_FETCH_INTERVAL=10000
+
+# CORS - Allow frontend origin
+CORS_ORIGIN=http://103.193.179.213:3004,http://localhost:3000,http://localhost:3004
+
+# Logging
+LOG_LEVEL=info
+```
+
 3. Run the server:
 
 ```bash
 npm run dev
 ```
 
-The server will start on http://localhost:3001
+The server will start on http://localhost:3001 (development) or http://103.193.179.213:3003 (production)
 
 ## API Endpoints
 
@@ -133,8 +160,16 @@ GET /api/aircraft/VH-ABC
 
 Connect to the WebSocket server at the same host/port:
 
+**Development:**
+
 ```
 ws://localhost:3001
+```
+
+**Production:**
+
+```
+ws://103.193.179.213:3003
 ```
 
 ### WebSocket Messages
@@ -253,14 +288,14 @@ src/
 
 ## Environment Variables
 
-| Variable                   | Description           | Default       |
-| -------------------------- | --------------------- | ------------- |
-| `NODE_ENV`                 | Environment mode      | `development` |
-| `PORT`                     | Server port           | `3001`        |
-| `OZRUNWAYS_URL`            | Data source endpoint  | Required      |
-| `OZRUNWAYS_FETCH_INTERVAL` | Polling interval (ms) | `10000`       |
-| `CORS_ORIGIN`              | Allowed CORS origins  | `*`           |
-| `LOG_LEVEL`                | Logging level         | `info`        |
+| Variable                   | Description           | Default       | Production Example                |
+| -------------------------- | --------------------- | ------------- | --------------------------------- |
+| `NODE_ENV`                 | Environment mode      | `development` | `production`                      |
+| `PORT`                     | Server port           | `3001`        | `3003`                            |
+| `OZRUNWAYS_URL`            | Data source endpoint  | Required      | `https://tx.ozrunways.com/tx/geo` |
+| `OZRUNWAYS_FETCH_INTERVAL` | Polling interval (ms) | `10000`       | `10000`                           |
+| `CORS_ORIGIN`              | Allowed CORS origins  | `*`           | `http://103.193.179.213:3004`     |
+| `LOG_LEVEL`                | Logging level         | `info`        | `info`                            |
 
 ## Testing
 
@@ -309,6 +344,33 @@ Log level can be configured via `LOG_LEVEL` environment variable.
 - Efficient data processing: Only processes new/updated aircraft
 - WebSocket broadcasting: Single message to all clients
 - Automatic cleanup: Removes stale data periodically
+
+## Deployment
+
+### Production Server
+
+The backend is deployed on a Linux server using PM2 for process management:
+
+- **Server:** 103.193.179.213:2222
+- **Port:** 3003
+- **Process Manager:** PM2
+- **Status:** Running and accessible at http://103.193.179.213:3003
+
+### Deployment Commands
+
+```bash
+# Start with PM2
+pm2 start src/server.js --name aircraft-tracker-backend
+
+# Save PM2 configuration
+pm2 save
+
+# View logs
+pm2 logs aircraft-tracker-backend
+
+# Restart
+pm2 restart aircraft-tracker-backend
+```
 
 ## License
 
